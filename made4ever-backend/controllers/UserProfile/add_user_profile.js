@@ -81,50 +81,44 @@ const createUserProfile = async (req, res) => {
 // 🟡 Get all user profiles
 const getAllUserProfiles = async (req, res) => {
   try {
-    const { bureau, page = 1, limit = 10, search="" } = req.query;
+    const { bureau, page = 1, limit = 10, search = "" } = req.query;
 
     // Build filter condition
-    const filter = {};
-    filter.IsDeleted=false
+    const filter = { IsDeleted: false };
     if (bureau) {
       filter.Bureau = bureau;
     }
-if (search) {
-  filter.$or = [
-    {
-      "PersonalDetails.Name": {
-        $regex: search,
-        $options: "i",
-      },
-    },
-  ];
-}
-
+    if (search) {
+      filter.$or = [
+        {
+          "PersonalDetails.Name": {
+            $regex: search,
+            $options: "i",
+          },
+        },
+      ];
+    }
 
     // Convert pagination values to numbers
-    const pageNumber = parseInt(page, 10);
-    const pageSize = parseInt(limit, 10);
+    const pageNumber = Math.max(parseInt(page, 10) || 1, 1);
+    const pageSize = Math.max(parseInt(limit, 10) || 10, 1);
 
-    // Fetch paginated data
-    const users = await UserProfile.find(filter)
-      .populate("Bureau")
-      .sort({ createdAt: -1 })
-      .skip((pageNumber - 1) * pageSize)
-      .limit(pageSize);
-
-    // Count total documents (for pagination info)
-  const total = await UserProfile.countDocuments(filter);
-
-  filter.IsActive = "true";
-  const active = await UserProfile.find(filter);
-
-
-
+    // Run paginated fetch + counts in parallel without loading all docs into memory
+    const [users, total, activeCount] = await Promise.all([
+      UserProfile.find(filter)
+        .populate("Bureau", "-password")
+        .sort({ createdAt: -1 })
+        .skip((pageNumber - 1) * pageSize)
+        .limit(pageSize)
+        .lean(),
+      UserProfile.countDocuments(filter),
+      UserProfile.countDocuments({ ...filter, IsActive: true }),
+    ]);
 
     res.status(200).json({
       success: true,
       total,
-      active:active.length,
+      active: activeCount,
       page: pageNumber,
       totalPages: Math.ceil(total / pageSize),
       count: users.length,
@@ -140,7 +134,10 @@ if (search) {
 // 🔵 Get user profile by ID
  const getUserProfileById = async (req, res) => {
   try {
-    const user = await UserProfile.findById(req.params._id);
+    const user = await UserProfile.findById(req.params._id).populate(
+      "Bureau",
+      "name email mobile_number registered_business_name address credits current_plan"
+    );
     if (!user) return res.status(404).json({ error: "User profile not found" });
 
     res.status(200).json(user);

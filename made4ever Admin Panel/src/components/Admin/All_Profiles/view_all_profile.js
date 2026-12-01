@@ -315,13 +315,13 @@ export default function Allprofiles() {
                           </h2>
                           <p className="text-sm text-gray-500">
                             {profile?.PersonalDetails?.Age || 0} years •{" "}
-                            {profile.gender}
+                            {profile?.PersonalDetails?.Gender || "--"}
                           </p>
                         </div>
                       </div>
                       <span
                         className={`px-2 py-1 text-xs font-semibold rounded-full ${
-                          profile.isActive
+                          profile.IsActive
                             ? "bg-green-100 text-green-700"
                             : "bg-gray-200 text-gray-700"
                         }`}
@@ -360,7 +360,7 @@ export default function Allprofiles() {
                       <div className="flex gap-2 mt-4">
                         <button
                           onClick={() =>
-                            navigate("/view-profiles", {
+                            navigate("/view-profile", {
                               state: { id: profile._id },
                             })
                           }

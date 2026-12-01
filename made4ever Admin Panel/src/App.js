@@ -41,6 +41,7 @@ import PropertySize from "./components/Admin/Users_Group/property_size";
 import FindMatches from "./components/Admin/Matches/find_matches";
 import CommunityGroup from "./components/Admin/Users_Group/community_group";
 import Allprofiles from "./components/Admin/All_Profiles/view_all_profile";
+import ViewProfile from "./components/Admin/All_Profiles/view_profile";
 import Editprofile from "./components/Admin/All_Profiles/edit_profile";
 import AddBlog from "./components/Admin/Blog/add_blog";
 import RecycleBin from "./components/Admin/RecycleBin/recycle_bin_profile";
@@ -148,6 +149,7 @@ function App() {
       {/*=============================== view all profile routes start============================ */}
 
         <Route path="/view-profiles" element={<Allprofiles/>}></Route>
+        <Route path="/view-profile" element={<ViewProfile/>}></Route>
         <Route path="/edit-profile" element={<Editprofile/>}></Route>
 
       {/*============================== view all profile routes end==================================== */}

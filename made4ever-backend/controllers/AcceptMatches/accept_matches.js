@@ -181,55 +181,61 @@ const resp=await axios.post(
 
 exports.getAcceptedProfiles = async (req, res) => {
   try {
-    const { page = 1, limit = 10, bureau } = req.query;
+    const { page = 1, limit = 10, bureau, status } = req.query;
 
     const pageNumber = parseInt(page);
     const limitNumber = parseInt(limit);
     const skip = (pageNumber - 1) * limitNumber;
 
-    // ✅ Step 1: Get all profile IDs of this bureau
-    const bureauProfiles = await UserProfile.find({ Bureau: bureau })
-      .select("_id");
+    const filter = {};
 
-    const profileIds = bureauProfiles.map(p => p._id);
+    // Filter by bureau only when bureau query param is provided (Bureau Panel)
+    // When omitted (Admin Panel), return only Accepted matches unless status is specified
+    if (bureau) {
+      const bureauProfiles = await UserProfile.find({ Bureau: bureau })
+        .select("_id");
 
-    // ✅ Step 2: Find AcceptProfile where
-    // MaleProfile OR FemaleProfile is in those IDs
-    const total = await AcceptProfile.countDocuments({
-      $or: [
+      const profileIds = bureauProfiles.map(p => p._id);
+
+      filter.$or = [
         { MaleProfile: { $in: profileIds } },
         { FemaleProfile: { $in: profileIds } }
-      ]
-    });
+      ];
 
-const profiles = await AcceptProfile.find({
-  $or: [
-    { MaleProfile: { $in: profileIds } },
-    { FemaleProfile: { $in: profileIds } }
-  ]
-})
-  .populate({
-    path: "MaleProfile",
-    populate: {
-      path: "Bureau", // 👈 populate bureau inside male
-      model: "msp"
+      if (status) {
+        filter.Status = status;
+      }
+    } else {
+      filter.Status = status || "Accepted";
     }
-  })
-  .populate({
-    path: "FemaleProfile",
-    populate: {
-      path: "Bureau", // 👈 populate bureau inside female
-      model: "msp"
-    }
-  })
-  .sort({ createdAt: -1 })
-  .skip(skip)
-  .limit(limitNumber)
-  .lean();
+
+    const total = await AcceptProfile.countDocuments(filter);
+
+    const profiles = await AcceptProfile.find(filter)
+      .populate({
+        path: "MaleProfile",
+        populate: {
+          path: "Bureau", // 👈 populate bureau inside male
+          model: "msp"
+        }
+      })
+      .populate({
+        path: "FemaleProfile",
+        populate: {
+          path: "Bureau", // 👈 populate bureau inside female
+          model: "msp"
+        }
+      })
+      .populate("MatchedBy", "name registered_business_name mobile_number email address")
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(limitNumber)
+      .lean();
 
     res.status(200).json({
       success: true,
       total,
+      count: total,
       page: pageNumber,
       limit: limitNumber,
       totalPages: Math.ceil(total / limitNumber),

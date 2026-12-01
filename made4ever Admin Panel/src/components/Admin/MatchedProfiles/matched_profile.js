@@ -10,6 +10,9 @@ import {
   Filter,
   Star,
   TrendingUp,
+  Building2,
+  Phone,
+  Mail,
 } from "lucide-react";
 import { Trash2 } from "lucide-react";
 import api from "../../../api"; // ✅ your axios instance
@@ -33,26 +36,27 @@ export default function MatchesPage() {
   const [matches, setMatches] = useState([]);
   const [selectedMatch, setSelectedMatch] = useState(null);
   const [loading, setLoading] = useState(true);
- const [page, setPage] = useState(1);
-const [totalPages, setTotalPages] = useState(1);
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [totalMatches, setTotalMatches] = useState(0);
 
   // ✅ Fetch accepted matches from backend
- const fetchMatches = async (pageNumber = 1) => {
-  try {
-    setLoading(true);
+  const fetchMatches = async (pageNumber = 1) => {
+    try {
+      setLoading(true);
 
-    const res = await api.get(
-      `/api/user/accept-profile?page=${pageNumber}&limit=10`
-    );
+      const res = await api.get(
+        `/api/user/accept-profile?page=${pageNumber}&limit=10&status=Accepted`
+      );
 
-    if (res.status === 200 && Array.isArray(res.data.data)) {
-      setMatches(res.data.data);
-      setSelectedMatch(res.data.data[0] || null);
-      setTotalPages(res.data.totalPages || 1);
-      setPage(pageNumber);
-    }
-
-  } catch (error) {
+      if (res.status === 200 && Array.isArray(res.data.data)) {
+        setMatches(res.data.data);
+        setSelectedMatch(res.data.data[0] || null);
+        setTotalPages(res.data.totalPages || 1);
+        setTotalMatches(res.data.total ?? res.data.data.length);
+        setPage(pageNumber);
+      }
+    } catch (error) {
     Swal.fire({
       icon: "error",
       title: "Error Fetching Matches",
@@ -130,56 +134,110 @@ const handleDeleteMatch = async (id) => {
     if (!profile)
       return <p className="text-gray-500 text-center">No {label} Data</p>;
 
-    const { PersonalDetails, EducationDetails, ContactDetails, Upload } =
+    const { PersonalDetails, EducationDetails, ContactDetails, Upload, Bureau } =
       profile;
 
     const image =
       Upload?.ProfilePhoto?.[0] ||
       "https://cdn-icons-png.flaticon.com/512/149/149071.png";
 
-    return (
-      <Card className="bg-gray-50">
-        <CardContent>
-          <div className="text-center">
-            <Avatar src={image} />
-            <h3
-              className="font-semibold text-lg mt-2 cursor-pointer"
-              onClick={() =>
-                navigate("/user-profile", { state: { id: profile?._id } })
-              }
-            >
-              {PersonalDetails?.Name || "N/A"}
-            </h3>
-            <p className="text-gray-600">
-              {PersonalDetails?.Age || "--"} yrs •{" "}
-              {PersonalDetails?.Gender || "--"}
-            </p>
-            <p className="text-gray-500 text-sm mt-1">
-              {PersonalDetails?.MaritalStatus || "Unmarried"}
-            </p>
-          </div>
+    const handleOpenProfile = () => {
+      if (profile?._id) {
+        navigate("/view-profile", { state: { id: profile._id } });
+      }
+    };
 
-          <div className="space-y-2 mt-3 text-sm text-gray-600">
-            <div className="flex items-center">
-              <GraduationCap className="mr-2 h-4 w-4" />
-              {EducationDetails?.HighestEducation || "N/A"}
+    return (
+      <Card className="bg-gray-50 border border-gray-200 hover:border-red-300 hover:shadow-md transition-all">
+        <div onClick={handleOpenProfile} className="cursor-pointer">
+          <CardContent>
+            <div className="text-center">
+              <div className="flex justify-center">
+                <Avatar src={image} />
+              </div>
+              <h3 className="font-semibold text-lg mt-2 text-blue-700 hover:underline">
+                {PersonalDetails?.Name || "N/A"}
+              </h3>
+              <p className="text-gray-600">
+                {PersonalDetails?.Age || "--"} yrs •{" "}
+                {PersonalDetails?.Gender || "--"}
+              </p>
+              <p className="text-gray-500 text-sm mt-1">
+                {PersonalDetails?.MaritalStatus || "Unmarried"}
+              </p>
             </div>
-            <div className="flex items-center">
-              <Briefcase className="mr-2 h-4 w-4" />
-              {EducationDetails?.Occupation || "N/A"}
+
+            <div className="space-y-2 mt-3 text-sm text-gray-600">
+              <div className="flex items-center">
+                <GraduationCap className="mr-2 h-4 w-4 shrink-0" />
+                {EducationDetails?.HighestEducation || "N/A"}
+              </div>
+              <div className="flex items-center">
+                <Briefcase className="mr-2 h-4 w-4 shrink-0" />
+                {EducationDetails?.Occupation || "N/A"}
+              </div>
+              <div className="flex items-center">
+                <MapPin className="mr-2 h-4 w-4 shrink-0" />
+                {ContactDetails?.City || "--"}, {ContactDetails?.State || "--"}
+              </div>
+              <p>
+                <b>Height:</b> {PersonalDetails?.Height || "--"}
+              </p>
+              <p>
+                <b>Complexion:</b> {PersonalDetails?.Complexion || "--"}
+              </p>
             </div>
-            <div className="flex items-center">
-              <MapPin className="mr-2 h-4 w-4" />
-              {ContactDetails?.City || "--"}, {ContactDetails?.State || "--"}
+
+            {/* Bureau Details */}
+            <div className="mt-4 pt-3 border-t border-gray-200 space-y-1.5 text-sm text-gray-700">
+              <p className="font-semibold text-gray-800 flex items-center">
+                <Building2 className="mr-2 h-4 w-4 text-red-600 shrink-0" />
+                Bureau Details
+              </p>
+              <p>
+                <b>Bureau Name:</b>{" "}
+                {Bureau?.registered_business_name || Bureau?.name || "N/A"}
+              </p>
+              {Bureau?.name &&
+                Bureau?.registered_business_name &&
+                Bureau.name !== Bureau.registered_business_name && (
+                  <p>
+                    <b>Owner Name:</b> {Bureau.name}
+                  </p>
+                )}
+              <p className="flex items-center">
+                <Phone className="mr-2 h-3.5 w-3.5 text-gray-500 shrink-0" />
+                <span>
+                  <b>Contact:</b> {Bureau?.mobile_number || "N/A"}
+                </span>
+              </p>
+              <p className="flex items-center break-all">
+                <Mail className="mr-2 h-3.5 w-3.5 text-gray-500 shrink-0" />
+                <span>
+                  <b>Email:</b> {Bureau?.email || "N/A"}
+                </span>
+              </p>
+              <p>
+                <b>Address:</b> {Bureau?.address || "N/A"}
+              </p>
             </div>
-            <p>
-              <b>Height:</b> {PersonalDetails?.Height || "--"}
-            </p>
-            <p>
-              <b>Complexion:</b> {PersonalDetails?.Complexion || "--"}
-            </p>
-          </div>
-        </CardContent>
+
+            <div className="mt-4">
+              <Button
+                variant="outline"
+                size="sm"
+                className="w-full"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleOpenProfile();
+                }}
+              >
+                <Eye className="mr-2 h-4 w-4" />
+                View Full Profile
+              </Button>
+            </div>
+          </CardContent>
+        </div>
       </Card>
     );
   };
@@ -202,7 +260,7 @@ const handleDeleteMatch = async (id) => {
           <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
             <StatsCard
               title="Total Matches"
-              value={matches.length}
+              value={totalMatches}
               description="Accepted profiles"
               icon={<Heart className="h-4 w-4 text-gray-500" />}
             />

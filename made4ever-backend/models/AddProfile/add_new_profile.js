@@ -125,4 +125,8 @@ const UserProfileSchema = new mongoose.Schema(
   { timestamps: true } // adds createdAt & updatedAt
 );
 
+UserProfileSchema.index({ IsDeleted: 1, createdAt: -1 });
+UserProfileSchema.index({ Bureau: 1, IsDeleted: 1, createdAt: -1 });
+UserProfileSchema.index({ IsDeleted: 1, IsActive: 1 });
+
 module.exports= mongoose.model("UserProfile", UserProfileSchema);
