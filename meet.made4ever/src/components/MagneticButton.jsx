@@ -11,6 +11,7 @@ export default function MagneticButton({
   variant = "primary",
   className = "",
   strength = 0.28,
+  disabled = false,
 }) {
   const ref = useRef(null);
   const x = useMotionValue(0);
@@ -70,7 +71,12 @@ export default function MagneticButton({
           {children}
         </a>
       ) : (
-        <button type={type} onClick={onClick} className={baseClass}>
+        <button
+          type={type}
+          onClick={onClick}
+          disabled={disabled}
+          className={`${baseClass} disabled:opacity-60 disabled:cursor-not-allowed`}
+        >
           {children}
         </button>
       )}

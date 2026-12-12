@@ -9,6 +9,8 @@ import {
   Send,
   Users,
 } from "lucide-react";
+import api from "../api";
+import { showSuccessSwal, showErrorSwal } from "../utils/swal";
 import CurtainReveal from "../components/CurtainReveal";
 import MagneticButton from "../components/MagneticButton";
 
@@ -21,15 +23,36 @@ export default function ContactUs() {
     message: "",
   });
   const [sent, setSent] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [errorMsg, setErrorMsg] = useState("");
 
   const handleChange = (e) => {
     const { name, value } = e.target;
     setForm((prev) => ({ ...prev, [name]: value }));
+    setErrorMsg("");
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    setSent(true);
+    try {
+      setSubmitting(true);
+      setErrorMsg("");
+      await api.post("api/meet/contact", form);
+      setSent(true);
+      showSuccessSwal({
+        title: "Inquiry Sent!",
+        text: "Thank you for contacting Meet.Made4Ever. Our coordinator will reach out shortly.",
+      });
+    } catch (err) {
+      const msg =
+        err.response?.data?.message ||
+        err.message ||
+        "Failed to send message. Please try again.";
+      setErrorMsg(msg);
+      showErrorSwal({ title: "Submission Failed", text: msg });
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const inputClass =
@@ -193,9 +216,15 @@ export default function ContactUs() {
                   />
                 </div>
 
-                <MagneticButton type="submit" className="w-full">
+                {errorMsg && (
+                  <p className="rounded-xl bg-red-50 px-4 py-2.5 text-xs font-semibold text-red-700 border border-red-200">
+                    {errorMsg}
+                  </p>
+                )}
+
+                <MagneticButton type="submit" disabled={submitting} className="w-full">
                   <Send className="h-4 w-4" />
-                  Send Message to Meet.Made4Ever
+                  {submitting ? "Sending..." : "Send Message to Meet.Made4Ever"}
                 </MagneticButton>
               </form>
             )}

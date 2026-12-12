@@ -26,8 +26,12 @@ const corsOptions = {
     "https://admin.made4ever.in",
     "https://bureau.made4ever.in",
     "https://made4ever.in",
+    "https://meet.made4ever.in",
+    "https://www.meet.made4ever.in",
     "http://localhost:3000",
     "http://localhost:3001",
+    "http://localhost:5173",
+    "http://localhost:5174",
   ],
   methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS","PATCH"],
   credentials: true,
@@ -68,6 +72,8 @@ app.use('/api/feedback',require('./routes/feedback'));
 app.use('/api/join-now',require('./routes/join_now'));
 
 app.use('/api/contact-us',require('./routes/contactus'));
+
+app.use('/api/meet',require('./routes/meet_routes'));
 
 // ===============================================
 //          all routes end

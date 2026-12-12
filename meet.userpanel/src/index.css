@@ -1,0 +1,166 @@
+@import "tailwindcss";
+
+/* =========================================================
+   MEET.MADE4EVER — DESIGN SYSTEM VARIABLES
+   Edit any variable below to update colors, fonts, or radii
+   across the entire application.
+   ========================================================= */
+:root {
+  /* Light Mode Surfaces */
+  --bg-page: #fffaf6;
+  --bg-surface: #ffffff;
+  --bg-soft: #fdf2f4;
+  --bg-warm: #f8efe6;
+  --bg-gold-soft: #fbf5e8;
+
+  /* Brand & Accent Colors */
+  --color-primary: #9b1c31;
+  --color-primary-hover: #7c1324;
+  --color-primary-soft: #f9e4e8;
+  --color-secondary: #c5933a;
+  --color-secondary-soft: #f5e6c8;
+
+  /* Text Hierarchy */
+  --text-heading: #1f1416;
+  --text-body: #4b3b3e;
+  --text-muted: #7a6669;
+  --text-on-primary: #ffffff;
+
+  /* Borders & Shadows */
+  --border-subtle: #eedee1;
+  --border-strong: #dfc4c9;
+  --shadow-card: 0 12px 32px -12px rgba(155, 28, 49, 0.12);
+  --shadow-elevated: 0 24px 54px -18px rgba(155, 28, 49, 0.18);
+
+  /* Typography */
+  --font-display: "Cormorant Garamond", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+
+  /* Radii & Spacing */
+  --radius-card: 1.25rem;
+  --radius-pill: 9999px;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--bg-page);
+    color: var(--text-body);
+    font-family: var(--font-sans);
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--bg-page);
+    color: var(--text-body);
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3,
+  .font-display {
+    font-family: var(--font-display);
+    color: var(--text-heading);
+  }
+}
+
+/* Custom utility classes backed by CSS variables */
+.bg-page {
+  background-color: var(--bg-page);
+}
+.bg-surface {
+  background-color: var(--bg-surface);
+}
+.bg-soft {
+  background-color: var(--bg-soft);
+}
+.bg-warm {
+  background-color: var(--bg-warm);
+}
+.bg-gold-soft {
+  background-color: var(--bg-gold-soft);
+}
+.bg-primary {
+  background-color: var(--color-primary);
+}
+.bg-primary-soft {
+  background-color: var(--color-primary-soft);
+}
+.text-heading {
+  color: var(--text-heading);
+}
+.text-body {
+  color: var(--text-body);
+}
+.text-muted {
+  color: var(--text-muted);
+}
+.text-primary {
+  color: var(--color-primary);
+}
+.text-secondary {
+  color: var(--color-secondary);
+}
+.border-subtle {
+  border-color: var(--border-subtle);
+}
+.shadow-brand {
+  box-shadow: var(--shadow-card);
+}
+.shadow-elevated {
+  box-shadow: var(--shadow-elevated);
+}
+
+/* 3D Flip Card Helpers */
+.perspective-1200 {
+  perspective: 1200px;
+}
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+.backface-hidden {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.rotate-y-180 {
+  transform: rotateY(180deg);
+}
+
+/* Subtle decorative motif grid */
+.pattern-mandala {
+  background-image: radial-gradient(
+    rgba(155, 28, 49, 0.08) 1.2px,
+    transparent 1.2px
+  );
+  background-size: 26px 26px;
+}
+
+/* Smooth image hover scale effect */
+.img-scale {
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+.img-scale:hover {
+  transform: scale(1.06);
+}
+
+/* Luxury Compact Swal Card */
+.meet-swal-popup {
+  position: relative;
+  overflow: hidden;
+  border-radius: 1rem !important;
+  border: 1px solid rgba(197, 147, 58, 0.35) !important;
+  background: radial-gradient(circle at top right, #f7e6c9 0%, #fffaf4 42%, #ffffff 100%) !important;
+  box-shadow: 0 24px 54px -12px rgba(31, 20, 22, 0.25) !important;
+}
+.meet-swal-popup::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, #7c1324 0%, #c5933a 50%, #9b1c31 100%);
+}
