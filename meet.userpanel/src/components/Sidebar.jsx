@@ -9,6 +9,8 @@ import {
   HeartHandshake,
   MessageSquareHeart,
   X,
+  ChevronLeft,
+  ChevronRight,
 } from "lucide-react";
 import { getProfileCompletion } from "../utils/profileCompletion";
 
@@ -23,11 +25,24 @@ const SIDEBAR_LINKS = [
 
 export default function Sidebar({ open, onClose }) {
   const location = useLocation();
+  const [collapsed, setCollapsed] = React.useState(false);
   const user = JSON.parse(localStorage.getItem("meet_user") || "null");
   const completion = getProfileCompletion(user);
 
   const navContent = (
-    <div className="flex h-full flex-col justify-between p-5 bg-[var(--bg-surface)] border-r border-[var(--border-subtle)]">
+    <div
+      className={`relative flex h-full flex-col justify-between bg-[var(--bg-surface)] border-r border-[var(--border-subtle)] transition-all duration-200 ${
+        collapsed ? "w-20 p-3" : "p-5"
+      }`}
+    >
+      <button
+        type="button"
+        onClick={() => setCollapsed((c) => !c)}
+        className="hidden lg:flex items-center justify-center absolute -right-3.5 top-1/2 -translate-y-1/2 z-20 h-7 w-7 rounded-full bg-white border border-[var(--border-subtle)] shadow-sm text-[var(--color-primary)] hover:bg-[var(--bg-soft)] transition"
+        title={collapsed ? "Expand Sidebar" : "Collapse Sidebar"}
+      >
+        {collapsed ? <ChevronRight className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
+      </button>
       <div>
         <div className="flex items-center justify-between pb-6 border-b border-[var(--border-subtle)]">
           <Link to="/dashboard" className="flex items-center gap-3">
@@ -80,14 +95,15 @@ export default function Sidebar({ open, onClose }) {
                   />
                 )}
                 <Icon className="relative z-10 h-4 w-4 shrink-0" />
-                <span className="relative z-10">{item.label}</span>
+                {!collapsed && <span className="relative z-10">{item.label}</span>}
               </NavLink>
             );
           })}
         </nav>
       </div>
 
-      <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-warm)] p-4 text-xs space-y-2">
+      {!collapsed && (
+        <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-warm)] p-4 text-xs space-y-2">
         <div className="flex items-center justify-between font-semibold text-[var(--text-heading)]">
           <span>Profile Status</span>
           <span className="text-[var(--color-primary)]">
@@ -110,12 +126,17 @@ export default function Sidebar({ open, onClose }) {
             : "Complete your profile to get matched with families."}
         </p>
       </div>
+      )}
     </div>
   );
 
   return (
     <>
-      <aside className="hidden lg:block w-68 shrink-0 h-screen sticky top-0">
+      <aside
+        className={`hidden lg:block shrink-0 h-screen sticky top-0 transition-all duration-200 ${
+          collapsed ? "w-20" : "w-68"
+        }`}
+      >
         {navContent}
       </aside>
 

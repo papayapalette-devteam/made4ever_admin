@@ -3,6 +3,7 @@ import "../Admin/admincss/adminsidebar.css";
 import logo from "../Admin/images/Made4Ever New Logo (400 x 150 px) (3).png";
 import { useLocation, useNavigate } from "react-router-dom";
 import Swal from "sweetalert2";
+import { LogOut } from "lucide-react";
 import {
   MdDashboard,
   MdGroup,
@@ -164,6 +165,16 @@ const menuItems = [
   // },
   { icon: <FaUsers size={20} />, label: "Matches", path: "/matches" },
   { icon: <MdGroup size={20} />, label: "Find Matches", path: "/find-matches" },
+  {
+    icon: <BiSolidVideos size={20} />,
+    label: "Meet.Made4Ever",
+    children: [
+      { icon: <FaUsers size={18} />, label: "Meet Users", path: "/meet-users" },
+      { icon: <BiSolidVideos size={18} />, label: "Meet Webinars", path: "/meet-webinars" },
+      { icon: <MdContactMail size={18} />, label: "Meet Transactions", path: "/meet-transactions" },
+      { icon: <MdContactMail size={18} />, label: "Meet Inquiries", path: "/meet-inquiries" },
+    ],
+  },
   { icon: <MdManageAccounts   size={20} />, label: "View All Profiles", path: "/view-profiles" },
   { icon: <MdEditNote  nessCenter  size={20} />, label: "Create Blogs", path: "/add-blog" },
   { icon: <MdDeleteOutline   nessCenter  size={20} />, label: "Recycle Bin", path: "/recycle-bin" },
@@ -192,7 +203,7 @@ const menuItems = [
     label: "Settings",
     path: "/settings",
   },
-  { icon: <MdLogout size={20} />, label: "Logout" },
+  { icon: <LogOut size={18} className="text-[#7c1324]" />, label: "Logout" },
 ];
 
 const Adminsidebar = () => {
@@ -226,16 +237,11 @@ const Adminsidebar = () => {
     Swal.fire({
       title: "Are you sure?",
       text: "You will be logged out of your account.",
-      icon: "warning",
+      icon: "question",
       showCancelButton: true,
-      confirmButtonColor: "#d33",
-      cancelButtonColor: "#3085d6",
+      reverseButtons: true,
       confirmButtonText: "Yes, Logout",
       cancelButtonText: "Cancel",
-      customClass: {
-        confirmButton: "swal-confirm-btn",
-        cancelButton: "swal-confirm-btn",
-      },
     }).then((result) => {
       if (result.isConfirmed) {
         localStorage.clear();

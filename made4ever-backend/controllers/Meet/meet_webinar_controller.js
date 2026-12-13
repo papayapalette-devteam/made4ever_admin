@@ -1,5 +1,6 @@
 const MeetGroupWebinar = require("../../models/Meet/meet_group_webinar");
 const MeetWebinarBooking = require("../../models/Meet/meet_webinar_booking");
+const MeetUser = require("../../models/Meet/meet_user");
 
 // GET /api/meet/group-webinars?userId=...
 exports.getGroupWebinars = async (req, res) => {
@@ -82,7 +83,7 @@ exports.createGroupWebinar = async (req, res) => {
 exports.bookGroupWebinar = async (req, res) => {
   try {
     const { webinarId } = req.params;
-    const { userId, paymentStatus = "Paid", transactionId = "" } = req.body;
+    const { userId, paymentStatus = "Paid", transactionId = "", useCredit = false } = req.body;
 
     if (!userId) {
       return res.status(400).json({
@@ -120,13 +121,27 @@ exports.bookGroupWebinar = async (req, res) => {
       });
     }
 
+    let finalPaymentStatus = paymentStatus;
+    if (useCredit) {
+      const userDoc = await MeetUser.findById(userId);
+      if (!userDoc || (userDoc.webinarCredits || 0) <= 0) {
+        return res.status(400).json({
+          success: false,
+          message: "No webinar credits available.",
+        });
+      }
+      userDoc.webinarCredits -= 1;
+      await userDoc.save();
+      finalPaymentStatus = "Paid";
+    }
+
     const booking = await MeetWebinarBooking.create({
       webinar: webinarId,
       user: userId,
       fee: webinar.fee || 1500,
-      paymentStatus,
+      paymentStatus: finalPaymentStatus,
       transactionId:
-        transactionId || `M4E-${Date.now().toString().slice(-6)}`,
+        transactionId || (useCredit ? `CREDIT-${Date.now().toString().slice(-6)}` : `M4E-${Date.now().toString().slice(-6)}`),
     });
 
     return res.status(201).json({

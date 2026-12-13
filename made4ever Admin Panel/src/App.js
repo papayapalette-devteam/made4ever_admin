@@ -1,5 +1,6 @@
 import React from "react";
 import { BrowserRouter as Router, Routes, Route, BrowserRouter } from "react-router-dom";
+import "./utils/swal";
 
 import Admindashboard from "./components/Admin/admindashboard";
 import EducationGroup from "./components/Admin/Users_Group/Education_Group";
@@ -53,6 +54,10 @@ import Joinnow from "./components/Admin/Join_Now/join_now";
 import ContactUs from "./components/Admin/ContactUs/contact_us";
 import NewProfileForm from "./components/Admin/Users_Data/edit_user_profile";
 import MatchesPage from "./components/Admin/MatchedProfiles/matched_profile";
+import MeetUsers from "./components/Admin/Meet/meet_users";
+import MeetWebinars from "./components/Admin/Meet/meet_webinars";
+import MeetTransactions from "./components/Admin/Meet/meet_transactions";
+import MeetInquiries from "./components/Admin/Meet/meet_inquiries";
 
 
 
@@ -183,6 +188,13 @@ function App() {
         <Route path="/join-now" element={<Joinnow/>}></Route>
 
       {/*============================== contact us routes end==================================== */}
+
+      {/*============================== Meet.Made4Ever routes start ============================ */}
+        <Route path="/meet-users" element={<MeetUsers/>}></Route>
+        <Route path="/meet-webinars" element={<MeetWebinars/>}></Route>
+        <Route path="/meet-transactions" element={<MeetTransactions/>}></Route>
+        <Route path="/meet-inquiries" element={<MeetInquiries/>}></Route>
+      {/*============================== Meet.Made4Ever routes end ============================== */}
 
     </Route>
 

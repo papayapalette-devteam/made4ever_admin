@@ -23,16 +23,23 @@ export default function Webinars() {
     JSON.parse(localStorage.getItem("meet_user") || "{}")
   );
   const [groupWebinars, setGroupWebinars] = useState([]);
+  const [webinarCredits, setWebinarCredits] = useState(user?.webinarCredits || 0);
   const [bookingId, setBookingId] = useState(null);
   const [savingId, setSavingId] = useState(null);
   const [msg, setMsg] = useState("");
 
   const loadGroupWebinars = async () => {
     try {
-      const res = await api.get("api/meet/group-webinars", {
-        params: { userId: user?._id },
-      });
+      const [res, uRes] = await Promise.all([
+        api.get("api/meet/group-webinars", {
+          params: { userId: user?._id },
+        }),
+        user?._id ? api.get(`api/meet/user/${user._id}`).catch(() => null) : null,
+      ]);
       setGroupWebinars(res.data?.data || []);
+      if (uRes?.data?.user) {
+        setWebinarCredits(uRes.data.user.webinarCredits || 0);
+      }
     } catch (err) {
       console.error("Error loading group webinars:", err);
     }
@@ -43,18 +50,56 @@ export default function Webinars() {
   }, [user?._id]);
 
   const handleBookWebinar = async (webinar) => {
+    const useCredit = webinarCredits > 0;
     const confirm = await showConfirmSwal({
-      title: "Book Group Webinar Seat?",
-      text: `Confirm registration for "${webinar.title}" (Fee: ₹${webinar.fee || 1500} per family).`,
-      confirmButtonText: `Pay ₹${webinar.fee || 1500} & Book`,
+      title: useCredit ? "Book Using 1 Webinar Credit?" : "Book Group Webinar Seat?",
+      text: useCredit
+        ? `You have ${webinarCredits} Webinar Credit(s). Use 1 credit to join "${webinar.title}" for free?`
+        : `Confirm registration for "${webinar.title}" (Fee: ₹${webinar.fee || 1500} per family).`,
+      confirmButtonText: useCredit
+        ? "Use 1 Credit & Book"
+        : `Pay ₹${webinar.fee || 1500} & Book`,
     });
     if (!confirm.isConfirmed) return;
 
     try {
       setBookingId(webinar._id);
+      if (!useCredit) {
+        const payuRes = await api
+          .post("api/payu/start-payment", {
+            user_id: user._id,
+            name: user?.fullName || "Meet User",
+            email: user?.email || "",
+            phone: user?.phone || "",
+            plan_id: webinar._id,
+            plan_name: webinar.title || "Meet Group Webinar",
+            price: webinar.fee || 1500,
+            credits: 1,
+            validity: "1 Group Webinar",
+          })
+          .catch(() => null);
+
+        if (payuRes?.data?.payuUrl && payuRes?.data?.params) {
+          const form = document.createElement("form");
+          form.method = "POST";
+          form.action = payuRes.data.payuUrl;
+          Object.entries(payuRes.data.params).forEach(([k, v]) => {
+            const input = document.createElement("input");
+            input.type = "hidden";
+            input.name = k;
+            input.value = v;
+            form.appendChild(input);
+          });
+          document.body.appendChild(form);
+          form.submit();
+          return;
+        }
+      }
+
       await api.post(`api/meet/group-webinars/${webinar._id}/book`, {
         userId: user._id,
         paymentStatus: "Paid",
+        useCredit,
       });
       await showSuccessSwal({
         title: "Seat Confirmed!",

@@ -161,7 +161,6 @@ export default function CompleteProfile() {
     IdentityType: storedUser?.Upload?.IdentityType || "Aadhaar Card",
     IdentityNumber: storedUser?.Upload?.IdentityNumber || "",
     IdentityImage: storedUser?.Upload?.IdentityImage || [],
-    AudioVideo: storedUser?.Upload?.AudioVideo || [],
     Gallary: storedUser?.Upload?.Gallary || [],
   });
   const [uploadingField, setUploadingField] = useState("");
@@ -180,17 +179,41 @@ export default function CompleteProfile() {
 
   const handleFileUpload = async (field, files) => {
     if (!files || files.length === 0) return;
+    const fileList = Array.from(files);
+
+    if (field === "ProfilePhoto" && fileList.length > 1) {
+      showErrorSwal({
+        title: "Limit Reached",
+        text: "You can upload 1 Profile Photo.",
+      });
+      return;
+    }
+
+    if (field === "Gallary") {
+      const existingCount = uploadData.Gallary?.length || 0;
+      if (existingCount + fileList.length > 4) {
+        showErrorSwal({
+          title: "Gallery Limit (Max 4)",
+          text: `You can upload maximum 4 gallery photos (${existingCount}/4 already uploaded).`,
+        });
+        return;
+      }
+    }
+
     try {
       setUploadingField(field);
       const formData = new FormData();
-      Array.from(files).forEach((f) => formData.append("files", f));
+      fileList.forEach((f) => formData.append("files", f));
       const res = await api.post("api/upload/upload-files", formData, {
         headers: { "Content-Type": "multipart/form-data" },
       });
       const urls = res.data?.urls || [];
       setUploadData((prev) => ({
         ...prev,
-        [field]: [...(prev[field] || []), ...urls],
+        [field]:
+          field === "ProfilePhoto"
+            ? urls.slice(0, 1)
+            : [...(prev[field] || []), ...urls],
       }));
     } catch (err) {
       showErrorSwal({
@@ -1095,10 +1118,9 @@ export default function CompleteProfile() {
             </div>
 
             {[
-              { field: "ProfilePhoto", label: "Profile Photo", accept: "image/*", multiple: false },
+              { field: "ProfilePhoto", label: "Profile Photo (Max 1)", accept: "image/*", multiple: false },
               { field: "IdentityImage", label: "Identity Document Image", accept: "image/*", multiple: true },
-              { field: "Gallary", label: "Gallery Photos", accept: "image/*", multiple: true },
-              { field: "AudioVideo", label: "Audio / Video", accept: "video/*,audio/*", multiple: true },
+              { field: "Gallary", label: `Gallery Photos (${uploadData.Gallary?.length || 0}/4 Max)`, accept: "image/*", multiple: true },
             ].map((item) => (
               <div key={item.field} className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-page)] p-4 space-y-3">
                 <div className="flex items-center justify-between gap-3">
@@ -1122,11 +1144,7 @@ export default function CompleteProfile() {
                   <div className="flex flex-wrap gap-3">
                     {uploadData[item.field].map((url, idx) => (
                       <div key={idx} className="relative">
-                        {item.field === "AudioVideo" ? (
-                          <video src={url} controls className="h-24 w-36 rounded-lg border" />
-                        ) : (
-                          <img src={url} alt={item.label} className="h-20 w-20 rounded-lg object-cover border" />
-                        )}
+                        <img src={url} alt={item.label} className="h-20 w-20 rounded-lg object-cover border" />
                         <button
                           type="button"
                           onClick={() => handleRemoveUpload(item.field, idx)}

@@ -167,10 +167,10 @@ function SignIn() {
               </div>
 
               <div className="input-group">
-                <label>Email Id</label>
+                <label>Email Id or Mobile Number</label>
                 <input
                   type="text"
-                  placeholder="Enter Your Email Id"
+                  placeholder="Enter Email Id or Mobile Number"
                   required
                   onChange={(e) => setEmail(e.target.value)}
                 />

@@ -1077,3 +1077,293 @@ gap: 10px;
 
 
 
+
+/* =========================================================
+   Meet.Made4Ever / User-Panel Inspired Global Admin Theme
+   ========================================================= */
+body {
+  background-color: #faf6f2 !important;
+  color: #1f1416;
+}
+
+.content-wrapper {
+  background-color: #faf6f2 !important;
+}
+
+/* Sidebar: clean white with dark espresso text & maroon active pill */
+.sidebar,
+aside.sidebar {
+  background: #ffffff !important;
+  color: #1f1416 !important;
+  border-right: 1px solid #eadfe2 !important;
+  box-shadow: 0 4px 24px rgba(124, 19, 36, 0.05) !important;
+}
+
+.sidebar .sidebar-item,
+.sidebar .sidebar-subitem {
+  color: #4b3b3e !important;
+  border-radius: 0.75rem !important;
+  margin: 2px 8px !important;
+  transition: all 0.18s ease !important;
+}
+
+.sidebar .sidebar-item:hover,
+.sidebar .sidebar-subitem:hover {
+  background-color: #f8eff1 !important;
+  color: #7c1324 !important;
+}
+
+.sidebar .sidebar-item.active-menu {
+  background: linear-gradient(135deg, #7c1324, #9b1c31) !important;
+  color: #ffffff !important;
+  box-shadow: 0 6px 16px rgba(124, 19, 36, 0.22) !important;
+}
+
+.sidebar .sidebar-item.active-menu .sidebar-icon,
+.sidebar .sidebar-item.active-menu .sidebar-label {
+  color: #ffffff !important;
+}
+
+.sidebar .sidebar-submenu {
+  background-color: #faf6f2 !important;
+  border-radius: 0.75rem !important;
+  margin: 4px 8px !important;
+  padding: 4px 0 !important;
+}
+
+/* Header */
+header,
+.admin-header {
+  background-color: #ffffff !important;
+  border-bottom: 1px solid #eadfe2 !important;
+  box-shadow: 0 2px 12px rgba(124, 19, 36, 0.05) !important;
+}
+
+/* Cards & Tables */
+.card,
+.bg-white.rounded-xl,
+.bg-white.rounded-2xl {
+  border-color: #eadfe2 !important;
+}
+
+.meet-swal-popup {
+  border-radius: 1.5rem !important;
+  border: 1.5px solid #e6cfd3 !important;
+  box-shadow: 0 20px 50px rgba(124, 19, 36, 0.14) !important;
+}
+
+/* Global DataGrid, Table & Button Theme Across All Admin Pages */
+.MuiDataGrid-root {
+  background-color: #ffffff !important;
+  border: 1px solid #eadfe2 !important;
+  border-radius: 1rem !important;
+}
+
+.MuiDataGrid-columnHeaders {
+  background-color: #f8eff1 !important;
+  color: #7c1324 !important;
+  font-weight: 700 !important;
+}
+
+.overview-cards .stats-card,
+.stats-card {
+  border: 1px solid #eadfe2 !important;
+  border-radius: 1.25rem !important;
+  box-shadow: 0 4px 20px rgba(124, 19, 36, 0.05) !important;
+}
+
+/* Comprehensive Global Admin Panel Polish (Tables, Forms, Buttons, Cards) */
+.content-wrapper table {
+  background-color: #ffffff;
+  border-collapse: collapse;
+}
+
+.content-wrapper thead th {
+  background-color: #f8eff1 !important;
+  color: #7c1324 !important;
+  border-bottom: 1px solid #eadfe2 !important;
+}
+
+.content-wrapper tbody tr:hover {
+  background-color: #faf6f2 !important;
+}
+
+.content-wrapper input:focus,
+.content-wrapper select:focus,
+.content-wrapper textarea:focus {
+  outline: none;
+  border-color: #7c1324 !important;
+  box-shadow: 0 0 0 2px rgba(124, 19, 36, 0.12) !important;
+}
+
+/* Table No-Wrap & Maroon Header */
+.content-wrapper table th,
+.content-wrapper table td {
+  white-space: nowrap !important;
+}
+
+.content-wrapper table thead th,
+.MuiDataGrid-columnHeaders {
+  background-color: #7c1324 !important;
+  color: #ffffff !important;
+  font-weight: 600 !important;
+}
+
+.MuiDataGrid-columnHeaderTitle {
+  color: #ffffff !important;
+  font-weight: 600 !important;
+}
+
+/* Dashboard Overview Cards */
+.overview-cards > div {
+  background: #ffffff !important;
+  border: 1px solid #eadfe2 !important;
+  border-top: 3px solid #7c1324 !important;
+  border-radius: 1.25rem !important;
+  box-shadow: 0 6px 20px rgba(124, 19, 36, 0.06) !important;
+  transition: transform 0.2s ease, box-shadow 0.2s ease !important;
+}
+
+.overview-cards > div:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 26px rgba(124, 19, 36, 0.12) !important;
+}
+
+/* Ensure MUI DataGrid v5/v6/v7 & Bootstrap/Tailwind tables all get maroon headers */
+.MuiDataGrid-topContainer,
+.MuiDataGrid-columnHeaders,
+.MuiDataGrid-columnHeader,
+table thead tr th {
+  background-color: #7c1324 !important;
+  color: #ffffff !important;
+}
+
+.MuiDataGrid-columnHeaderTitle,
+.MuiDataGrid-sortIcon,
+.MuiDataGrid-menuIconButton {
+  color: #ffffff !important;
+}
+
+/* Legacy Admin Pages (.profile-header, .submit-button, .custom-data-grid) */
+.main-content .profile-header {
+  background: linear-gradient(135deg, #7c1324, #9b1c31) !important;
+  color: #ffffff !important;
+  border-radius: 1rem !important;
+  padding: 1.25rem 1.5rem !important;
+  margin-bottom: 1.5rem !important;
+  box-shadow: 0 6px 20px rgba(124, 19, 36, 0.14) !important;
+}
+
+.main-content .profile-header h1,
+.main-content .profile-header h2,
+.main-content .profile-header h3,
+.main-content .profile-header p,
+.main-content .profile-header span {
+  color: #ffffff !important;
+}
+
+.main-content .submit-button {
+  background-color: #7c1324 !important;
+  color: #ffffff !important;
+  border-radius: 9999px !important;
+  padding: 0.5rem 1.5rem !important;
+  font-weight: 600 !important;
+  text-transform: none !important;
+}
+
+.main-content .submit-button:hover {
+  background-color: #9b1c31 !important;
+}
+
+.custom-data-grid {
+  background-color: #ffffff !important;
+  border: 1px solid #eadfe2 !important;
+  border-radius: 1rem !important;
+}
+
+/* MUI DataGrid v7+ CSS Variable Override for Header Background */
+.MuiDataGrid-root {
+  --DataGrid-containerBackground: #7c1324 !important;
+}
+
+/* Higher specificity override for .custom-data-grid headers */
+.main-content .custom-data-grid .MuiDataGrid-columnHeaders,
+.main-content .custom-data-grid .MuiDataGrid-columnHeader,
+.main-content .custom-data-grid .MuiDataGrid-topContainer,
+.main-content .custom-data-grid .MuiDataGrid-filler {
+  background: #7c1324 !important;
+  background-color: #7c1324 !important;
+  color: #ffffff !important;
+}
+
+/* Flex-1 Content Resize & Right-Border Sidebar Toggle */
+.layout {
+  display: flex !important;
+}
+
+.content-wrapper {
+  flex: 1 !important;
+  min-width: 0 !important;
+}
+
+.sidebar .collapse-btn {
+  position: absolute !important;
+  right: -12px !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  z-index: 30 !important;
+  background: #ffffff !important;
+  color: #7c1324 !important;
+  border: 1px solid #eadfe2 !important;
+  border-radius: 9999px !important;
+  width: 24px !important;
+  height: 24px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  box-shadow: 0 2px 6px rgba(124, 19, 36, 0.15) !important;
+}
+
+/* Allow sidebar vertical scroll while hiding scrollbar */
+.sidebar,
+aside.sidebar {
+  overflow-y: auto !important;
+  overflow-x: visible !important;
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+.sidebar::-webkit-scrollbar,
+aside.sidebar::-webkit-scrollbar {
+  display: none !important;
+}
+.sidebar .collapse-btn {
+  right: -14px !important;
+  z-index: 999 !important;
+}
+
+/* Ensure Logout button in Admin Sidebar is clearly visible */
+.sidebar .logout-item,
+.sidebar .logout-item .sidebar-icon,
+.sidebar .logout-item .sidebar-label {
+  background-color: #1f1416 !important;
+  color: #ffffff !important;
+  font-weight: 600 !important;
+}
+
+.sidebar .logout-item:hover {
+  background-color: #1f1416 !important;
+  color: #ffffff !important;
+}
+
+.sidebar .logout-item svg {
+  color: #ffffff !important;
+  stroke: #ffffff !important;
+  fill: none !important;
+}
+
+.sidebar .logout-item .sidebar-icon {
+  background: transparent !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}

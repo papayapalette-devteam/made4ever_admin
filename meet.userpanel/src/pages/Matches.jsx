@@ -35,19 +35,24 @@ export default function Matches() {
   const [searchQuery, setSearchQuery] = useState("");
   const [cityFilter, setCityFilter] = useState("");
   const [minMatchFilter, setMinMatchFilter] = useState(0);
+  const [webinarCredits, setWebinarCredits] = useState(user?.webinarCredits || 0);
 
   const loadAll = async () => {
     if (!userId) return;
     try {
       setLoading(true);
-      const [mRes, rRes] = await Promise.all([
+      const [mRes, rRes, uRes] = await Promise.all([
         api.get(`api/meet/find-matches/${userId}`),
         api.get(`api/meet/match-requests/${userId}`),
+        api.get(`api/meet/user/${userId}`).catch(() => null),
       ]);
       setMatches(mRes.data?.matches || []);
       setSent(rRes.data?.sent || []);
       setReceived(rRes.data?.received || []);
       setAccepted(rRes.data?.accepted || []);
+      if (uRes?.data?.user) {
+        setWebinarCredits(uRes.data.user.webinarCredits || 0);
+      }
     } catch (err) {
       console.error("Error loading matches:", err);
     } finally {
@@ -109,6 +114,59 @@ export default function Matches() {
     }
   };
 
+  const handlePayForMatch = async (reqItem) => {
+    const confirm = await showConfirmSwal({
+      title: "Pay ₹1,500 Webinar Fee?",
+      text: "Complete your ₹1,500 registration fee for this 1-to-1 family webinar.",
+      confirmButtonText: "Pay ₹1,500 Now",
+    });
+    if (!confirm.isConfirmed) return;
+
+    try {
+      const payuRes = await api
+        .post("api/payu/start-payment", {
+          user_id: userId,
+          name: user?.fullName || "Meet User",
+          email: user?.email || "",
+          phone: user?.phone || "",
+          plan_id: reqItem._id,
+          plan_name: "Meet 1-to-1 Webinar",
+          price: 1500,
+          credits: 1,
+          validity: "1 Webinar",
+        })
+        .catch(() => null);
+
+      if (payuRes?.data?.payuUrl && payuRes?.data?.params) {
+        const form = document.createElement("form");
+        form.method = "POST";
+        form.action = payuRes.data.payuUrl;
+        Object.entries(payuRes.data.params).forEach(([k, v]) => {
+          const input = document.createElement("input");
+          input.type = "hidden";
+          input.name = k;
+          input.value = v;
+          form.appendChild(input);
+        });
+        document.body.appendChild(form);
+        form.submit();
+        return;
+      }
+
+      await api.post(`api/meet/match-request/${reqItem._id}/pay`, { userId });
+      await showSuccessSwal({
+        title: "Payment Successful!",
+        text: "Your ₹1,500 webinar fee is confirmed. Admin will schedule your 1-to-1 Webinar.",
+      });
+      loadAll();
+    } catch (err) {
+      showErrorSwal({
+        title: "Payment Failed",
+        text: err.response?.data?.message || "Please try again.",
+      });
+    }
+  };
+
   const filteredMatches = matches.filter(({ candidate, matchPercentage }) => {
     const name = (candidate?.PersonalDetails?.Name || candidate?.fullName || "").toLowerCase();
     const city = (candidate?.ContactDetails?.City || "").toLowerCase();
@@ -139,6 +197,14 @@ export default function Matches() {
             <h1 className="text-3xl font-bold text-[var(--text-heading)]">
               Matches & 1-to-1 Webinars
             </h1>
+            {webinarCredits > 0 && (
+              <div className="mt-3 rounded-xl border border-green-200 bg-green-50 px-4 py-2.5 text-xs text-green-800">
+                <strong>Available Webinar Credits: {webinarCredits}</strong> — Your
+                adjusted ₹1,500 fee will be automatically marked as{" "}
+                <strong>Paid</strong> on your next accepted 1-to-1 match, or you can
+                use it to join a Group Webinar for free.
+              </div>
+            )}
             <p className="mt-1 text-sm text-[var(--text-body)]">
               Find compatible matches, send requests, and join your private
               1-to-1 Webinar room once accepted.
@@ -343,22 +409,28 @@ export default function Matches() {
                           </p>
                         </div>
                       </div>
-                      <div className="flex gap-2">
-                        <button
-                          type="button"
-                          onClick={() => handleRespond(req._id, "Accepted")}
-                          className="inline-flex items-center gap-1 rounded-full bg-green-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-green-700 cursor-pointer"
-                        >
-                          <CheckCircle2 className="h-3.5 w-3.5" /> Accept
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleRespond(req._id, "Rejected")}
-                          className="inline-flex items-center gap-1 rounded-full bg-red-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-red-700 cursor-pointer"
-                        >
-                          <XCircle className="h-3.5 w-3.5" /> Reject
-                        </button>
-                      </div>
+                      {req.status === "Rejected" ? (
+                        <span className="rounded-full bg-red-100 px-3 py-1 text-xs font-semibold text-red-700">
+                          Rejected
+                        </span>
+                      ) : (
+                        <div className="flex gap-2">
+                          <button
+                            type="button"
+                            onClick={() => handleRespond(req._id, "Accepted")}
+                            className="inline-flex items-center gap-1 rounded-full bg-green-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-green-700 cursor-pointer"
+                          >
+                            <CheckCircle2 className="h-3.5 w-3.5" /> Accept
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleRespond(req._id, "Rejected")}
+                            className="inline-flex items-center gap-1 rounded-full bg-red-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-red-700 cursor-pointer"
+                          >
+                            <XCircle className="h-3.5 w-3.5" /> Reject
+                          </button>
+                        </div>
+                      )}
                     </div>
                   ))
                 )}
@@ -395,8 +467,14 @@ export default function Matches() {
                           </p>
                         </div>
                       </div>
-                      <span className="rounded-full bg-[var(--bg-warm)] px-3 py-1 text-xs font-semibold text-[var(--color-primary)]">
-                        Pending
+                      <span
+                        className={`rounded-full px-3 py-1 text-xs font-semibold ${
+                          req.status === "Rejected"
+                            ? "bg-red-100 text-red-700"
+                            : "bg-[var(--bg-warm)] text-[var(--color-primary)]"
+                        }`}
+                      >
+                        {req.status === "Rejected" ? "Rejected" : "Pending"}
                       </span>
                     </div>
                   ))
@@ -428,6 +506,12 @@ export default function Matches() {
                     : req.senderPaymentStatus || "Pending";
                   const bothPaid =
                     myPayment === "Paid" && partnerPayment === "Paid";
+                  const myAdjusted = isSender
+                    ? req.senderPaymentAdjusted
+                    : req.receiverPaymentAdjusted;
+                  const partnerAdjusted = isSender
+                    ? req.receiverPaymentAdjusted
+                    : req.senderPaymentAdjusted;
                   return (
                     <div
                       key={req._id}
@@ -497,7 +581,7 @@ export default function Matches() {
                           </div>
                         </div>
 
-                        {!bothPaid && (
+                        {!bothPaid && !myAdjusted && !partnerAdjusted && (
                           <p className="text-[var(--text-muted)]">
                             {myPayment === "Paid" && partnerPayment !== "Paid"
                               ? "Your payment is received. Waiting for the other family's ₹1,500 payment before Admin schedules the 1-to-1 Webinar."
@@ -506,9 +590,45 @@ export default function Matches() {
                               : "Both families need to complete ₹1,500 registration fee before Admin schedules the 1-to-1 Webinar."}
                           </p>
                         )}
+
+                        {myAdjusted && (
+                          <p className="rounded-lg bg-green-50 border border-green-200 px-3 py-2 text-green-800 font-medium">
+                            Webinar not held — Your ₹1,500 payment has been adjusted
+                            as <strong>+1 Webinar Credit</strong> for your next 1-to-1
+                            or Group Webinar.
+                          </p>
+                        )}
+
+                        {!myAdjusted && partnerAdjusted && (
+                          <p className="rounded-lg bg-amber-50 border border-amber-200 px-3 py-2 text-amber-800 font-medium">
+                            This webinar was not held — the other family&apos;s payment
+                            was adjusted to their Webinar Credit.
+                          </p>
+                        )}
+
+                        {req.paymentDeadline && !bothPaid && !myAdjusted && !partnerAdjusted && (
+                          <p className="rounded-lg bg-red-50 border border-red-200 px-3 py-2 text-red-700 font-semibold">
+                            Payment Deadline: {req.paymentDeadline} (Complete payment
+                            before deadline to avoid cancellation)
+                          </p>
+                        )}
+
+                        {myPayment !== "Paid" && !myAdjusted && !partnerAdjusted && (
+                          <button
+                            type="button"
+                            onClick={() => handlePayForMatch(req)}
+                            className="w-full rounded-full bg-gradient-to-r from-[var(--color-primary)] to-[#b45309] py-2.5 text-xs font-bold text-white shadow-sm hover:opacity-95 transition"
+                          >
+                            Pay ₹1,500 Now
+                          </button>
+                        )}
                       </div>
 
-                      {req.webinarLink ? (
+                      {myAdjusted || partnerAdjusted ? (
+                        <div className="rounded-full bg-gray-100 py-2.5 text-center text-xs font-semibold text-gray-600">
+                          Webinar Closed / Not Held
+                        </div>
+                      ) : req.webinarLink ? (
                         <MagneticButton href={req.webinarLink} className="w-full">
                           <Video className="h-4 w-4" />
                           Join Live 1-to-1 Webinar Room

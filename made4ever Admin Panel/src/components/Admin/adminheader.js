@@ -90,24 +90,13 @@ const ChevronDownIcon = () => (
   return (
     <div>
          {/* Header */}
-         <header className="bg-[white] shadow-sm px-4 sm:px-6 lg:px-9 py-3 flex flex-col lg:flex-row items-stretch lg:items-center gap-3 sm:gap-4 justify-between relative">
-  {/* Search Bar */}
- <div className="w-full lg:w-auto flex flex-row items-center order-2 lg:order-1 pl-12 sm:pl-8  lg:pl-80">
-  <input
-    type="text"
-    placeholder="Search by keyword..."
-    className="w-52 sm:w-72 md:w-80 px-3 py-2 sm:px-5 sm:py-4 h-10 sm:h-14 bg-[#E9EBFF] rounded-l-lg text-sm placeholder:text-black/50 outline-none"
-  />
-  <button className="px-3 sm:px-5 h-10 sm:h-14 bg-[#E9EBFF] rounded-r-lg hover:bg-[#e5630a] transition-colors flex items-center justify-center">
-    <SearchIcon className="w-4 h-4 sm:w-5 sm:h-5" />
-  </button>
-</div>
-
+         <header className="bg-white shadow-sm px-4 sm:px-6 lg:px-8 py-2 flex flex-row items-center justify-between relative">
+  <div />
 
   {/* Right Controls */}
-  <div className="flex flex-row flex-wrap items-center gap-3 sm:gap-4 lg:gap-8 order-3 lg:order-2 w-full lg:w-auto justify-between lg:justify-end mt-2 lg:mt-0">
+  <div className="flex flex-row flex-wrap items-center gap-3 sm:gap-4 lg:gap-6 w-full lg:w-auto justify-end">
     {/* Language Selector */}
-    <div className="flex items-center gap-2 px-2 sm:px-3 py-2 border border-[#F86F03] rounded-lg cursor-pointer hover:bg-[#F86F03]/10 transition-colors">
+    <div className="flex items-center gap-2 px-2 sm:px-3 py-1.5 border border-[#7c1324]/40 text-[#7c1324] rounded-lg cursor-pointer hover:bg-[#7c1324]/10 transition-colors">
       <div className="w-4 h-4 bg-[#525FE1] rounded-sm flex items-center justify-center"><span className="text-white text-xs">अ</span></div>
       <span className="text-black text-xs sm:text-sm">English</span>
       <ChevronDownIcon />

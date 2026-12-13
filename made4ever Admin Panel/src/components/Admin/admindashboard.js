@@ -211,7 +211,14 @@ function Admindashboard() {
         <Adminsidebar />
         <div className="content-wrapper">
           <div className="main-content">
-            <h2 className="dashboard-title">Overview</h2>
+            <div className="rounded-2xl bg-gradient-to-r from-[#7c1324] to-[#9b1c31] p-6 text-white shadow-md mb-6">
+              <h2 className="text-2xl font-bold tracking-tight text-white m-0">
+                Admin Dashboard — Overview
+              </h2>
+              <p className="text-sm text-white/80 mt-1 m-0">
+                Made4Ever &amp; Meet.Made4Ever platform summary
+              </p>
+            </div>
             <div className="overview-cards">
               {overviewData.map((card, idx) => (
                 <StatsCard

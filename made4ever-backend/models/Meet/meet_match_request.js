@@ -21,6 +21,7 @@ const MeetMatchRequestSchema = new mongoose.Schema(
     webinarRoomId: { type: String, default: "" },
     webinarLink: { type: String, default: "" },
     scheduledAt: { type: String, default: "" },
+    paymentDeadline: { type: String, default: "" },
     senderPaymentStatus: {
       type: String,
       enum: ["Pending", "Paid"],
@@ -31,10 +32,12 @@ const MeetMatchRequestSchema = new mongoose.Schema(
       enum: ["Pending", "Paid"],
       default: "Pending",
     },
+    senderPaymentAdjusted: { type: Boolean, default: false },
+    receiverPaymentAdjusted: { type: Boolean, default: false },
   },
   { timestamps: true }
 );
 
-MeetMatchRequestSchema.index({ sender: 1, receiver: 1 }, { unique: true });
+MeetMatchRequestSchema.index({ sender: 1, receiver: 1 });
 
 module.exports = mongoose.model("MeetMatchRequest", MeetMatchRequestSchema);

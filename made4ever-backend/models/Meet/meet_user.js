@@ -141,6 +141,7 @@ const MeetUserSchema = new mongoose.Schema(
 
     // Full matrimonial profile schemas (matching add_new_profile.js)
     MatchCount: { type: Number, default: 0 },
+    webinarCredits: { type: Number, default: 0 },
     PersonalDetails: { type: PersonalDetailsSchema, default: () => ({}) },
     ReligiousDetails: { type: ReligiousDetailsSchema, default: () => ({}) },
     FamilyDetails: { type: FamilyDetailsSchema, default: () => ({}) },

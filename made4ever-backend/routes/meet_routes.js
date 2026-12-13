@@ -16,6 +16,9 @@ const {
   getMyMatchRequests,
   respondToMatchRequest,
   updateWebinarSchedule,
+  getAllMeetMatchRequestsAdmin,
+  payMatchRequest,
+  adjustMatchCredit,
 } = require("../controllers/Meet/meet_match_controller");
 const {
   getGroupWebinars,
@@ -38,6 +41,9 @@ router.post("/match-request", sendMatchRequest);
 router.get("/match-requests/:userId", getMyMatchRequests);
 router.put("/match-request/:requestId/respond", respondToMatchRequest);
 router.put("/match-request/:requestId/schedule", updateWebinarSchedule);
+router.post("/match-request/:requestId/pay", payMatchRequest);
+router.post("/match-request/:requestId/adjust-credit", adjustMatchCredit);
+router.get("/admin/match-requests", getAllMeetMatchRequestsAdmin);
 
 // Meet Group Webinars & Seat Booking Routes
 router.get("/group-webinars", getGroupWebinars);

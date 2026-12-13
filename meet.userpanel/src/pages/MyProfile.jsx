@@ -180,24 +180,6 @@ export default function MyProfile() {
                     </div>
                   </div>
                 )}
-
-                {data?.AudioVideo?.length > 0 && (
-                  <div>
-                    <span className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] block mb-2">
-                      Audio / Video
-                    </span>
-                    <div className="flex flex-wrap gap-3">
-                      {data.AudioVideo.map((url, i) => (
-                        <video
-                          key={i}
-                          src={url}
-                          controls
-                          className="h-32 w-48 rounded-xl border border-[var(--border-subtle)]"
-                        />
-                      ))}
-                    </div>
-                  </div>
-                )}
               </div>
             ) : (
               Object.entries(data)

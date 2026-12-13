@@ -11,9 +11,12 @@ exports.loginMSP = async (req, res) => {
     const { Email, Password } = req.body;
 
     if (!Email || !Password)
-      return res.status(400).json({ message: "Email and password are required" });
+      return res.status(400).json({ message: "Email/Mobile and password are required" });
 
-    const user = await MSP.findOne({ email:Email });
+    const identifier = String(Email).trim();
+    const user = await MSP.findOne({
+      $or: [{ email: identifier }, { mobile_number: identifier }],
+    });
     if (!user)
       return res.status(404).json({ message: "User not found" });
 
