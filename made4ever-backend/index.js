@@ -21,19 +21,22 @@ app.use('/images', express.static(path.join(__dirname, 'images')));
 // app.use(cors())
 
 /* ---------- CORS (VERY IMPORTANT ORDER) ---------- */
+const allowedOriginPatterns = [
+  /^https?:\/\/([a-z0-9-]+\.)*made4ever\.in$/i,
+  /^https:\/\/[a-z0-9-]+\.vercel\.app$/i,
+  /^http:\/\/localhost:\d+$/i,
+  /^http:\/\/127\.0\.0\.1:\d+$/i,
+];
+
 const corsOptions = {
-  origin: [
-    "https://admin.made4ever.in",
-    "https://bureau.made4ever.in",
-    "https://made4ever.in",
-    "https://meet.made4ever.in",
-    "https://www.meet.made4ever.in",
-    "http://localhost:3000",
-    "http://localhost:3001",
-    "http://localhost:5173",
-    "http://localhost:5174",
-  ],
-  methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS","PATCH"],
+  origin: (origin, callback) => {
+    if (!origin) return callback(null, true);
+    if (allowedOriginPatterns.some((pattern) => pattern.test(origin))) {
+      return callback(null, true);
+    }
+    return callback(new Error(`CORS blocked for origin: ${origin}`));
+  },
+  methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"],
   credentials: true,
 };
 
