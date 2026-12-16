@@ -172,7 +172,7 @@ const handlePurchase = async () => {
         <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
           <StatsCard
             title="Current Plan"
-            value={user?.current_plan}
+            value={user?.current_plan || user?.plan_name || "Active"}
             description="Active subscription"
             icon={<Star className="h-4 w-4 text-gray-500" />}
           />
@@ -184,16 +184,24 @@ const handlePurchase = async () => {
           />
           <StatsCard
             title="Days Left"
-            value={ 0}
+            value={
+              user?.plan_expiry
+                ? Math.max(
+                    0,
+                    Math.ceil(
+                      (new Date(user.plan_expiry) - new Date()) / 86400000
+                    )
+                  )
+                : 0
+            }
             description="Until renewal"
             icon={<Clock className="h-4 w-4 text-gray-500" />}
           />
           <StatsCard
-            title="Usage This Month"
-            value="45"
-            description="Credits used"
+            title="Transactions"
+            value={transactions.length}
+            description="Total payments"
             icon={<TrendingUp className="h-4 w-4 text-gray-500" />}
-            trend={{ value: 0, isPositive: true }}
           />
         </div>
 
@@ -211,11 +219,12 @@ const handlePurchase = async () => {
                   <div className="flex items-center justify-between">
                     <div>
                       <h3 className="font-semibold text-lg">
-                        {user?.current_plan} Plan
+                        {user?.current_plan || user?.plan_name || "Active"} Plan
                       </h3>
                       <p className="text-sm text-gray-600">
-                        Expires on{" "}
-                        {/* {new Date(currentSubscription.expiryDate).toLocaleDateString()} */}
+                        {user?.plan_expiry
+                          ? `Expires on ${new Date(user.plan_expiry).toLocaleDateString("en-IN")}`
+                          : "Active Subscription"}
                       </p>
                     </div>
                     <Badge className="bg-green-100 text-green-700">Active</Badge>
@@ -223,37 +232,20 @@ const handlePurchase = async () => {
 
                   <div className="space-y-2">
                     <div className="flex justify-between text-sm">
-                      <span>Credits Used</span>
-                      <span>
-                        {/* {currentSubscription.creditsUsed}/{currentSubscription.creditsTotal} */}
-                      </span>
+                      <span>Credits Remaining</span>
+                      <span>{user?.credits ?? 0}</span>
                     </div>
                     <Progress
-                      value={
-                        (user?.creditsUsed /
-                          user?.creditsTotal) *
-                        100
-                      }
+                      value={Math.min(100, Math.max(5, user?.credits ?? 0))}
                       className="h-2"
                     />
-                  </div>
-
-                  <div className="flex gap-3 pt-4">
-                    <Button variant="outline">
-                      <Calendar className="h-4 w-4 mr-2" />
-                      View Usage History
-                    </Button>
-                    <Button className="bg-red-600 hover:bg-red-700">
-                      <Zap className="h-4 w-4 mr-2" />
-                      Upgrade Plan
-                    </Button>
                   </div>
                 </div>
               </CardContent>
             </Card>
 
             {/* Available Plans */}
-            <Card>
+            <Card id="billing-history">
               <CardHeader>
                 <CardTitle>Available Plans</CardTitle>
                 <CardDescription>Choose the perfect plan for your bureau</CardDescription>
@@ -318,7 +310,7 @@ const handlePurchase = async () => {
           {/* Sidebar */}
           <div className="space-y-6">
             {/* Payment Summary */}
-            <Card>
+            <Card id="billing-history">
               <CardHeader>
                 <CardTitle>Payment Summary</CardTitle>
               </CardHeader>
@@ -362,7 +354,7 @@ const handlePurchase = async () => {
             </Card>
 
             {/* Recent Transactions */}
-            <Card>
+            <Card id="billing-history">
               <CardHeader>
                 <div className="flex items-center justify-between">
                   <CardTitle>Recent Transactions</CardTitle>

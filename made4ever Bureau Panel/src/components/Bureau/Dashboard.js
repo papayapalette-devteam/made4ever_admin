@@ -88,74 +88,49 @@ const Dashboard = () => {
     })
   };
 
-  const [total_profile, settotal_profile] = useState([])
-  const get_all_profile = async () => {
+  const [total_profile, settotal_profile] = useState(0);
+  const [totalMatches, setTotalMatches] = useState(0);
+  const [recentMatches, setRecentMatches] = useState([]);
+  const [recentActivities, setRecentActivities] = useState([]);
+
+  const loadDashboardData = async () => {
+    if (!user?._id) return;
     try {
+      const [profRes, matchRes] = await Promise.all([
+        api.get(`api/user/get-all-profile?page=1&limit=5&bureau=${user._id}`),
+        api.get(`api/user/accept-profile?page=1&limit=5&bureau=${user._id}`),
+      ]);
 
-      const resp = await api.get(`api/user/get-all-profile?bureau=${user._id}`);
-      settotal_profile(resp.data.total)
+      settotal_profile(profRes.data?.total || 0);
+      const profiles = profRes.data?.data || profRes.data?.profiles || [];
+      setRecentActivities(
+        profiles.slice(0, 4).map((p) => ({
+          id: p._id,
+          message: `Profile added: ${p.PersonalDetails?.Name || "Profile"} (${p.PersonalDetails?.Gender || "--"})`,
+          time: p.createdAt ? new Date(p.createdAt).toLocaleDateString("en-IN") : "--",
+        }))
+      );
 
+      const matchList = matchRes.data?.data || matchRes.data?.matches || [];
+      setTotalMatches(matchRes.data?.total ?? matchList.length);
+      setRecentMatches(
+        matchList.slice(0, 4).map((m) => ({
+          id: m._id,
+          profileName: m.MaleProfile?.PersonalDetails?.Name || "Groom",
+          matchName: m.FemaleProfile?.PersonalDetails?.Name || "Bride",
+          score: m.MatchingPercentage || 0,
+          status: (m.Status || "Pending").toLowerCase(),
+          date: m.createdAt ? new Date(m.createdAt).toLocaleDateString("en-IN") : "--",
+        }))
+      );
     } catch (error) {
       console.log(error);
-
     }
-  }
+  };
 
   useEffect(() => {
-    get_all_profile()
-
-  }, [])
-
-
-  const recentMatches = [
-    {
-      id: "1",
-      profileName: "Priya S.",
-      matchName: "Amit P.",
-      score: 85,
-      status: "contacted",
-      date: "2024-01-25",
-    },
-    {
-      id: "2",
-      profileName: "Rahul K.",
-      matchName: "Anita M.",
-      score: 92,
-      status: "pending",
-      date: "2024-01-24",
-    },
-    {
-      id: "3",
-      profileName: "Neha R.",
-      matchName: "Vikash S.",
-      score: 78,
-      status: "accepted",
-      date: "2024-01-24",
-    },
-  ];
-
-  const recentActivities = [
-    {
-      id: "1",
-      message: "New profile added: Priya Sharma",
-      time: "2 hours ago",
-    },
-    {
-      id: "2",
-      message: "New match found for Amit Patel",
-      time: "4 hours ago",
-    },
-    {
-      id: "3",
-      message: "Profile viewed: Rahul Kumar (15 views today)",
-      time: "6 hours ago",
-    },
-    {
-      id: "4",
-      message: "Credits purchased: 50 credits added",
-      time: "1 day ago",
-    },
-  ];
+    loadDashboardData();
+  }, []);
 
   return (
     <div>
@@ -185,23 +160,30 @@ const Dashboard = () => {
           />
           <StatsCard
             title="Matches Found"
-            value="89"
-            description="This month"
+            value={totalMatches}
+            description="Total matches"
             icon={<Heart className="h-4 w-4 text-gray-500" />}
             trend={{ value: 8, isPositive: true }}
           />
           <StatsCard
             title="Credits Remaining"
-            value="150"
-            description="Premium plan"
+            value={user?.credits ?? 0}
+            description={user?.plan_name || "Active plan"}
             icon={<CreditCard className="h-4 w-4 text-gray-500" />}
           />
           <StatsCard
             title="Success Rate"
-            value="78%"
-            description="Profile matching"
+            value={`${
+              totalMatches > 0
+                ? Math.round(
+                    (recentMatches.filter((m) => m.status === "accepted").length /
+                      Math.max(recentMatches.length, 1)) *
+                      100
+                  )
+                : 0
+            }%`}
+            description="Accepted matches"
             icon={<TrendingUp className="h-4 w-4 text-gray-500" />}
-            trend={{ value: 5, isPositive: true }}
           />
         </div>
 
@@ -292,22 +274,30 @@ const Dashboard = () => {
               <div className="flex items-center justify-between mb-3">
                 <h3 className="font-semibold">Subscription Status</h3>
                 <span className="bg-green-100 text-green-700 text-xs px-2 py-1 rounded-full">
-                  Premium
+                  {user?.plan_name || "Active"}
                 </span>
               </div>
 
               <div className="mb-3 text-sm text-gray-600 flex justify-between">
-                <span>Credits Used</span>
-                <span>100/250</span>
+                <span>Credits Remaining</span>
+                <span>{user?.credits ?? 0}</span>
               </div>
               <div className="w-full bg-gray-200 h-2 rounded-full overflow-hidden mb-4">
-                <div className="h-2 bg-green-500 w-[40%]"></div>
+                <div
+                  className="h-2 bg-green-500"
+                  style={{ width: `${Math.min(100, Math.max(5, user?.credits ?? 0))}%` }}
+                ></div>
               </div>
               <p className="text-sm text-gray-500 mb-3">
                 <Calendar className="inline h-4 w-4 mr-1" />
-                Expires on June 1, 2024
+                {user?.plan_expiry
+                  ? `Expires on ${new Date(user.plan_expiry).toLocaleDateString("en-IN")}`
+                  : "Plan Active"}
               </p>
-              <button className="w-full py-2 rounded-md bg-green-600 text-white text-sm hover:bg-green-700">
+              <button
+                onClick={() => navigate("/credits")}
+                className="w-full py-2 rounded-md bg-green-600 text-white text-sm hover:bg-green-700"
+              >
                 Upgrade Plan
               </button>
             </div>

@@ -14,9 +14,12 @@ exports.loginMSP = async (req, res) => {
       return res.status(400).json({ message: "Email/Mobile and password are required" });
 
     const identifier = String(Email).trim();
-    const user = await MSP.findOne({
-      $or: [{ email: identifier }, { mobile_number: identifier }],
-    });
+    const escaped = identifier.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const orConditions = [{ email: new RegExp(`^${escaped}$`, "i") }];
+    if (/^\d+$/.test(identifier)) {
+      orConditions.push({ mobile_number: Number(identifier) });
+    }
+    const user = await MSP.findOne({ $or: orConditions });
     if (!user)
       return res.status(404).json({ message: "User not found" });
 
