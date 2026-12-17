@@ -14,14 +14,21 @@ const isAnyValue = (val) => {
   return s === "" || s === "any" || s === "doesn't matter" || s === "does not matter";
 };
 
+const normalizeMarital = (s) => {
+  const v = String(s || "").trim().toLowerCase();
+  if (/^(divorced?|widow(er)?|widow\/widower)$/.test(v)) return "remarriage";
+  if (/^(single|unmarried|never married)$/.test(v)) return "single";
+  return v;
+};
+
 // Calculate match score for one direction (A -> B OR B -> A)
 const calculateMatchScore = (prefs, person) => {
   if (!prefs) return 0;
 
   // Hard filter: Marital Status mismatch -> 0% (no match)
   if (!isAnyValue(prefs.MaritialStatus)) {
-    const pStatus = String(person.PersonalDetails?.MaritalStatus || "").trim().toLowerCase();
-    const prefStatus = String(prefs.MaritialStatus).trim().toLowerCase();
+    const pStatus = normalizeMarital(person.PersonalDetails?.MaritalStatus);
+    const prefStatus = normalizeMarital(prefs.MaritialStatus);
     if (pStatus && pStatus !== prefStatus) {
       return 0;
     }
@@ -64,7 +71,15 @@ const calculateMatchScore = (prefs, person) => {
     const value = path.split(".").reduce((o, k) => o?.[k], person);
     if (!isAnyValue(prefs[prefField])) {
       total += weight;
-      if (String(value || "").trim().toLowerCase() === String(prefs[prefField]).trim().toLowerCase()) {
+      const valNorm =
+        prefField === "MaritialStatus"
+          ? normalizeMarital(value)
+          : String(value || "").trim().toLowerCase();
+      const prefNorm =
+        prefField === "MaritialStatus"
+          ? normalizeMarital(prefs[prefField])
+          : String(prefs[prefField]).trim().toLowerCase();
+      if (valNorm === prefNorm) {
         score += weight;
       }
     }
@@ -93,6 +108,19 @@ const calculateMatchScore = (prefs, person) => {
       }
     }
   });
+
+  // --- CHILDREN (HasChildren / ChildrenCount) ---
+  if (prefs?.HasChildren || (prefs?.ChildrenCount && Number(prefs.ChildrenCount) > 0)) {
+    total += 1;
+    const pHas = Boolean(person.PersonalDetails?.HasChildren);
+    const pCount = Number(person.PersonalDetails?.ChildrenCount || 0);
+    const prefCount = Number(prefs.ChildrenCount || 0);
+    if (pHas && (prefCount === 0 || pCount <= prefCount)) {
+      score += 1;
+    }
+  } else if (prefs?.HasChildren === false && person.PersonalDetails?.HasChildren) {
+    total += 1;
+  }
 
   return total > 0 ? Math.round((score / total) * 100) : 0;
 };
