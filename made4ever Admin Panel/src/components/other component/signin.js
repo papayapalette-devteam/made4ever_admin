@@ -28,7 +28,7 @@ const login = async (e) => {
     try {
      
 
-    if(Email==="admin@made4ever.in" && Password==="Radha_1008")
+    if(Email==="admin@made4ever.in" && Password==="Lali#108KanHa")
     {
 
         Swal.fire({
